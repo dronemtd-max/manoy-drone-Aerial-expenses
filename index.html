@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manoy Drone | Office Expense Manager v3.0</title>
+  <style>
+    :root {
+      --bg-body: #09090b;
+      --bg-sidebar: #111113;
+      --bg-card: #18181b;
+      --bg-input: #09090b;
+      --border-color: #27272a;
+      --orange-primary: #f97316;
+      --orange-hover: #ea580c;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+      --orange-border: rgba(249, 115, 22, 0.35);
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+    .brand-text h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+    .brand-text span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--orange-primary);
+      letter-spacing: 0.08em;
+      display: block;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-left: 10px;
+    }
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: auto;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    .nav-btn.active {
+      background-color: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange-primary);
+    }
+    .sidebar-footer {
+      margin-top: 24px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .sidebar-footer strong {
+      color: var(--orange-primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .sidebar-footer small {
+      display: block;
+      margin-top: 8px;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 28px 32px;
+      overflow-y: auto;
+      max-width: 1360px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .topbar-left .breadcrumb {
+      font-size: 12px;
+      color: var(--orange-primary);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .topbar-left h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    select, input[type="text"], input[type="number"], input[type="date"], textarea {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--orange-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-orange {
+      background-color: var(--orange-primary);
+      color: #fff;
+    }
+    .btn-orange:hover {
+      background-color: var(--orange-hover);
+    }
+    .btn-outline {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      border-color: var(--orange-primary);
+      color: var(--orange-primary);
+    }
+    .btn-green {
+      background-color: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--green);
+    }
+    .btn-green:hover {
+      background-color: rgba(16, 185, 129, 0.25);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--red);
+      padding: 5px 8px;
+    }
+    .btn-danger-ghost:hover {
+      background-color: var(--red-soft);
+    }
+
+    /* Warning Banner */
+    .warning-banner {
+      display: none;
+      background-color: var(--red-soft);
+      border: 1px solid var(--red);
+      color: #fecaca;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+    .warning-banner.show {
+      display: flex;
+    }
+    .warning-badge {
+      background-color: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Company Funds Highlight Banner / Card */
+    .funds-bar {
+      background: linear-gradient(135deg, #18181b 0%, #1f1610 100%);
+      border: 1px solid var(--orange-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .funds-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+    }
+    .fund-metric-item .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .fund-metric-item .val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .fund-metric-item .sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .funds-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .kpi-card.alert {
+      border-color: var(--red);
+      background-color: rgba(239, 68, 68, 0.06);
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--green-soft);
+      color: var(--green);
+    }
+    .status-pill.over {
+      background-color: var(--red-soft);
+      color: var(--red);
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Charts & Panels */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 960px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+    }
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .panel-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Bar Chart */
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 190px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 28px;
+      background-color: var(--orange-primary);
+      border-radius: 6px 6px 0 0;
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+    .bar-fill.over-limit {
+      background-color: var(--red);
+    }
+    .bar-amt {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .bar-lbl {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Breakdown List */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 215px;
+      overflow-y: auto;
+    }
+    .bd-item .bd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .bd-track {
+      width: 100%;
+      height: 7px;
+      background-color: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bd-progress {
+      height: 100%;
+      background-color: var(--orange-primary);
+      border-radius: 999px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: rgba(0, 0, 0, 0.25);
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+    .cat-badge {
+      background-color: var(--orange-soft);
+      color: var(--orange-primary);
+      border: 1px solid var(--orange-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .share-badge {
+      background-color: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-head h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--orange-primary);
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .form-field {
+      margin-bottom: 14px;
+    }
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+    }
+    .preview-box {
+      background-color: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-box .p-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .preview-box .p-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .upload-box {
+      border: 1.5px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .upload-box:hover {
+      border-color: var(--orange-primary);
+    }
+    .preview-wrap {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .preview-wrap img {
+      max-height: 150px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .print-only-header { display: none; }
+
+    .print-signoff-section { display: none !important; }
+    .print-receipts-toggle-wrap { display: none; }
+
+    .print-receipts-section { display: none; }
+    .print-receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .print-receipt-card {
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      padding: 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      background: #fff;
+      color: #111;
+    }
+    .print-receipt-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      background: #f4f4f5;
+      border-radius: 6px;
+      border: 1px solid #e4e4e7;
+      margin-bottom: 6px;
+    }
+    .print-receipt-meta {
+      font-size: 11px;
+      color: #3f3f46;
+      line-height: 1.35;
+    }
+
+    .print-two-col {
+      display: block;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      .sidebar, .topbar-actions, .funds-controls, .btn, .warning-banner, .no-print, .print-signoff-section { display: none !important; }
+      body { background: #fff !important; color: #111 !important; display: block !important; font-size: 9.5px; line-height: 1.25; }
+      .main { max-width: 100% !important; padding: 0 !important; overflow: visible !important; }
+      .print-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #ea580c;
+        padding-bottom: 5px;
+        margin-bottom: 8px;
+      }
+      .print-only-header h2 { font-size: 14px; color: #111; margin: 0; }
+      .print-only-header .meta { font-size: 9px; color: #52525b; text-align: right; }
+      .topbar { margin-bottom: 6px; }
+      .topbar-left .breadcrumb { color: #ea580c !important; font-size: 9px; }
+      .topbar-left h1 { font-size: 14px; color: #111; }
+      body.print-no-funds .funds-bar {
+        display: none !important;
+      }
+      .funds-bar {
+        background: #fff7ed !important;
+        border: 1px solid #fdba74 !important;
+        border-radius: 6px;
+        padding: 7px 10px;
+        margin-bottom: 8px;
+        gap: 8px;
+        break-inside: avoid;
+      }
+      .funds-metrics { gap: 12px; }
+      .fund-metric-item .label { font-size: 8px; }
+      .fund-metric-item .val { font-size: 12px; color: #111 !important; }
+      .fund-metric-item .sub { font-size: 8px; }
+      .panel {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #d4d4d8 !important;
+        border-radius: 6px;
+        padding: 8px 10px;
+        margin-bottom: 0;
+        break-inside: avoid;
+      }
+      .panel-header { margin-bottom: 6px; }
+      .panel-header h3 { font-size: 12px; }
+      .panel-header p { font-size: 9px; }
+      .kpi-grid {
+        grid-template-columns: repeat(5, 1fr) !important;
+        gap: 6px !important;
+        margin-bottom: 8px;
+      }
+      .kpi-card {
+        background: #fafafa !important;
+        border: 1px solid #d4d4d8 !important;
+        padding: 5px 7px;
+        break-inside: avoid;
+      }
+      .kpi-top { font-size: 8px; margin-bottom: 2px; }
+      .kpi-value { font-size: 11px !important; color: #111 !important; margin-bottom: 0; }
+      .kpi-sub { font-size: 7.5px; }
+      .print-two-col {
+        display: grid !important;
+        grid-template-columns: 0.9fr 1.55fr !important;
+        gap: 8px !important;
+        align-items: start;
+      }
+      .panel h4 {
+        margin: 6px 0 4px !important;
+        font-size: 10px !important;
+      }
+      .cat-badge, .share-badge, .receipt-count-badge {
+        background: #fff7ed !important;
+        color: #c2410c !important;
+        border: 1px solid #fdba74 !important;
+        font-size: 8px !important;
+        padding: 1px 5px !important;
+      }
+      .date-link { color: #111 !important; text-decoration: none !important; font-size: 8.5px; }
+      table th {
+        background: #f4f4f5 !important;
+        color: #111 !important;
+        border-bottom: 1px solid #a1a1aa !important;
+        padding: 4px 5px !important;
+        font-size: 8px !important;
+      }
+
+      .print-receipts-section {
+        display: block !important;
+        page-break-before: always;
+        break-before: page;
+        margin-top: 6px;
+      }
+      .print-receipts-section h4 {
+        font-size: 12px !important;
+        color: #c2410c !important;
+        border-bottom: 1.5px solid #ea580c;
+        padding-bottom: 4px;
+        margin-bottom: 8px !important;
+      }
+      .print-receipt-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+      }
+      .print-receipt-card {
+        padding: 6px !important;
+      }
+      .print-receipt-card img {
+        height: 150px !important;
+      }
+      .print-receipt-meta {
+        font-size: 8.5px !important;
+      }
+      .print-signoff-section {
+        display: block !important;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1.5px solid #d4d4d8;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .signoff-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .signoff-box {
+        border: 1px solid #d4d4d8;
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: #fafafa;
+      }
+      .signoff-role {
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #ea580c;
+        font-weight: 700;
+        margin-bottom: 18px;
+      }
+      .signoff-line {
+        border-bottom: 1px solid #3f3f46;
+        margin-bottom: 4px;
+        height: 14px;
+      }
+      .signoff-name {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #111;
+      }
+      .signoff-sub {
+        font-size: 8px;
+        color: #52525b;
+      }
+      .signoff-notes {
+        margin-top: 8px;
+        border: 1px dashed #a1a1aa;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 8.5px;
+        color: #3f3f46;
+      }
+
+      table td {
+        border-bottom: 1px solid #e4e4e7 !important;
+        color: #111 !important;
+        padding: 4px 5px !important;
+        font-size: 8.5px !important;
+      }
+    }
+
+    .date-link {
+      color: var(--orange-primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: inherit;
+      padding: 0;
+    }
+    .date-link:hover {
+      color: #fdba74;
+    }
+    .receipt-count-badge {
+      background-color: var(--orange-soft);
+      color: var(--orange-primary);
+      border: 1px solid var(--orange-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .gallery-card {
+      background-color: #0f0f12;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      cursor: pointer;
+      background: #000;
+    }
+    .gallery-card-body {
+      padding: 10px;
+      font-size: 12px;
+    }
+    .gallery-card-body .g-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .gallery-card-body .g-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .preview-thumb {
+      position: relative;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+    .preview-thumb img {
+      width: 100%;
+      height: 75px;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-thumb button {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">MD</div>
+      <div class="brand-text">
+        <h2>MANOY DRONE</h2>
+        <span>OFFICE MANAGEMENT</span>
+      </div>
+    </div>
+    <p class="brand-sub">Aerial Videography &amp; Mapping Service</p>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="nav-menu">
+      <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <span>&#9638;</span> Dashboard
+      </button>
+      <button class="nav-btn" data-view="records" onclick="switchView('records', this)">
+        <span>&#8599;</span> Expense Records
+      </button>
+      <button class="nav-btn" data-view="projects" onclick="switchView('projects', this)">
+        <span>&#128188;</span> 10% Project Shares
+      </button>
+      <button class="nav-btn" data-view="reports" onclick="switchView('reports', this)">
+        <span>&#9636;</span> Monthly Reports
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Orange Block Theme &middot; v3.0</strong>
+      Includes Company Funds Auto-Deduct, Fixed 10% Project Share Auto-Add, Rent, Utilities &amp; BIR Tax Categories, Receipt Upload &amp; &#8369;20,000 Monthly Limit Alert.
+      <small>Saved locally in your browser.</small>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1; justify-content:center;" onclick="exportJSONBackup()">&#8681; JSON Backup</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1; justify-content:center;" onclick="document.getElementById('jsonRestoreInput').click()">&#8679; Restore</button>
+        <input type="file" id="jsonRestoreInput" accept="application/json,.json" style="display:none;" onchange="importJSONBackup(event)" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div class="print-only-header">
+      <div>
+        <div style="font-size:10px; font-weight:800; color:#ea580c; letter-spacing:0.08em;">MANOY DRONE &bull; OFFICE OPERATIONS</div>
+        <h2>Official Expense &amp; Receipt Report</h2>
+      </div>
+      <div class="meta" id="printHeaderMeta">Generated on 2026</div>
+    </div>
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">Finance / Office Operations</div>
+        <h1 id="pageTitle">Expense Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <select id="monthSelector" onchange="refreshAll()">
+          <option value="ALL">All Months (2026)</option>
+        </select>
+        <button class="btn btn-outline" onclick="openProjectShareModal()">&#128188; +10% Project Share</button>
+        <button class="btn btn-green" onclick="openFundModal()">&#128176; Manage Company Funds</button>
+        <button class="btn btn-orange" onclick="openExpenseModal()">&#65291; Add Expense</button>
+      </div>
+    </div>
+
+    <!-- Monthly Limit Warning -->
+    <div id="limitWarning" class="warning-banner">
+      <span class="warning-badge">WARNING</span>
+      <span>Monthly expenses exceeded &#8369;20,000.00!</span>
+    </div>
+
+    <!-- COMPANY FUNDS TRACKER (Auto-deducted & Auto-added with 10% Project Share) -->
+    <div class="funds-bar">
+      <div class="funds-metrics">
+        <div class="fund-metric-item">
+          <div class="label">Total Company Funds (Pondo)</div>
+          <div class="val" id="totalFundsDisplay" style="color: #fafafa;">&#8369;0.00</div>
+          <div class="sub" id="totalFundsSubDisplay">Base fund + 10% project shares</div>
+        </div>
+        <div class="fund-metric-item">
+          <div class="label">10% Project Share Added</div>
+          <div class="val" id="totalProjectShareDisplay" style="color: var(--green);">+&#8369;0.00</div>
+          <div class="sub" id="projectShareCountDisplay">From 0 project(s)</div>
+        </div>
+        <div class="fund-metric-item">
+          <div class="label">Total Deducted Expenses (All-Time)</div>
+          <div class="val" id="allTimeExpensesDisplay" style="color: var(--orange-primary);">-&#8369;0.00</div>
+          <div class="sub">Automatically subtracted</div>
+        </div>
+        <div class="fund-metric-item">
+          <div class="label">Remaining Company Funds</div>
+          <div class="val" id="remainingFundsDisplay" style="color: var(--green);">&#8369;0.00</div>
+          <div class="sub" id="fundsStatusText">Available company balance</div>
+        </div>
+      </div>
+      <div class="funds-controls">
+        <button class="btn btn-green btn-sm" onclick="openProjectShareModal()">+10% Project Share</button>
+        <button class="btn btn-outline btn-sm" onclick="openFundModal('add')">+ Add / Top-Up Fund</button>
+        <button class="btn btn-outline btn-sm" onclick="openFundModal('set')">Edit Base Fund</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpiExpenseCard">
+          <div class="kpi-top">
+            <span>Total Expenses</span>
+            <span class="status-pill" id="limitPill">&#8369; WITHIN LIMIT</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalExpenses">&#8369;0.00</div>
+          <div class="kpi-sub">Limit threshold: &#8369;20,000.00 / month</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Transactions</span>
+            <span>&#8801;</span>
+          </div>
+          <div class="kpi-value" id="kpiTransactions">0</div>
+          <div class="kpi-sub">Recorded expense entries</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Highest Category</span>
+            <span>&#8599;</span>
+          </div>
+          <div class="kpi-value" id="kpiHighestCat" style="font-size: 18px;">&mdash;</div>
+          <div class="kpi-sub" id="kpiHighestCatSub">Largest expense category</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Average Expense</span>
+            <span>&empty;</span>
+          </div>
+          <div class="kpi-value" id="kpiAverage">&#8369;0.00</div>
+          <div class="kpi-sub">Per transaction</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-header">
+            <div>
+              <h3>Monthly Expense Trend</h3>
+              <p>Red bars indicate months exceeding &#8369;20,000</p>
+            </div>
+            <span style="font-size: 12px; font-weight: 700; color: var(--orange-primary);">2026</span>
+          </div>
+          <div class="bar-chart" id="monthlyBarChart"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-header">
+            <div>
+              <h3>Expense Breakdown</h3>
+              <p>By category for selected period</p>
+            </div>
+          </div>
+          <div class="breakdown-list" id="categoryBreakdown"></div>
+        </div>
+      </div>
+
+      <!-- Recent Expenses -->
+      <div class="panel" style="margin-top: 24px;">
+        <div class="panel-header">
+          <div>
+            <h3>Recent Expenses</h3>
+            <p>Latest entries with spending date &amp; receipt status</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchView('records', document.querySelector('[data-view=records]'))">
+            View all records &rarr;
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date Spent</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Payment</th>
+                <th>Receipt</th>
+                <th class="text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXPENSE RECORDS -->
+    <section id="view-records" class="view-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Expense Records</h3>
+            <p>Review spending dates, view uploaded receipts, edit, or delete entries.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <input type="text" id="searchInput" placeholder="Search description..." oninput="renderRecordsTable()" />
+            <select id="categoryFilter" onchange="renderRecordsTable()">
+              <option value="ALL">All categories</option>
+              <option value="Office Rent">Office Rent</option>
+              <option value="Meralco Bill">Meralco Bill</option>
+              <option value="Internet Bill">Internet Bill</option>
+              <option value="Water Bill">Water Bill</option>
+              <option value="BIR Tax Payment (Monthly)">BIR Tax Payment (Monthly)</option>
+              <option value="Drone Gear & Batteries">Drone Gear &amp; Batteries</option>
+              <option value="Field Travel & Fuel">Field Travel &amp; Fuel</option>
+              <option value="Office Supplies & Utilities">Office Supplies &amp; Utilities</option>
+              <option value="Software & Licenses (CAAP/Editing)">Software &amp; Licenses (CAAP/Editing)</option>
+              <option value="Crew Meals & Allowance">Crew Meals &amp; Allowance</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Other">Other</option>
+            </select>
+            <button class="btn btn-outline" onclick="exportCSV()">&darr; Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date Spent</th>
+                <th>Description / Purpose</th>
+                <th>Category</th>
+                <th>Payment Method</th>
+                <th>Receipt</th>
+                <th class="text-right">Amount</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="allRecordsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 10% PROJECT SHARES -->
+    <section id="view-projects" class="view-section">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Total Project Earnings (Period)</span>
+            <span>&#128188;</span>
+          </div>
+          <div class="kpi-value" id="projKpiGross">&#8369;0.00</div>
+          <div class="kpi-sub">Gross project value recorded</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Total 10% Share Added (Period)</span>
+            <span class="status-pill">FIXED 10%</span>
+          </div>
+          <div class="kpi-value" id="projKpiShare" style="color: var(--green);">+&#8369;0.00</div>
+          <div class="kpi-sub">Auto-added to Company Funds</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Number of Projects</span>
+            <span>&#8801;</span>
+          </div>
+          <div class="kpi-value" id="projKpiCount">0</div>
+          <div class="kpi-sub">Logged in selected period</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>10% Project Share Log</h3>
+            <p>Every project logged here automatically adds a fixed 10% share directly to your Total Company Funds (Pondo).</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <input type="text" id="projectSearchInput" placeholder="Search project / client..." oninput="renderProjectsTable()" />
+            <button class="btn btn-outline" onclick="exportProjectsCSV()">&darr; Export CSV</button>
+            <button class="btn btn-orange" onclick="openProjectShareModal()">&#65291; Add Project (10%)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Project / Client</th>
+                <th class="text-right">Total Project Amount</th>
+                <th class="text-center">Rate</th>
+                <th class="text-right">10% Added to Funds</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="projectsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MONTHLY REPORTS -->
+    <section id="view-reports" class="view-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Monthly Expense Report</h3>
+            <p>Summary based on the period selected above.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+              <input type="checkbox" id="printHideFundsToggle" onchange="togglePrintFundsPref()" />
+              Print-Clean (Hide Funds Banner)
+            </label>
+            <button class="btn btn-orange" onclick="if(typeof triggerPrintReport==='function'){triggerPrintReport();}else{window.print();}">&#128424; Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Reporting Period</span></div>
+            <div class="kpi-value" id="repMonth" style="font-size: 20px;">&mdash;</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Total Transactions</span></div>
+            <div class="kpi-value" id="repCount">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Total Expenses</span></div>
+            <div class="kpi-value" id="repTotal">&#8369;0.00</div>
+            <div class="kpi-sub">Budget threshold: &#8369;20,000.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>10% Project Share (Period)</span></div>
+            <div class="kpi-value" id="repProjectShare" style="color: var(--green);">+&#8369;0.00</div>
+            <div class="kpi-sub">Auto-added to Company Funds</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Remaining Company Funds</span></div>
+            <div class="kpi-value" id="repRemainingFund" style="color: var(--green);">&#8369;0.00</div>
+            <div class="kpi-sub">After all-time deductions</div>
+          </div>
+        </div>
+
+        <div class="print-two-col">
+          <div>
+            <h4 style="margin: 18px 0 12px; font-size: 15px; color: var(--orange-primary);">Category Summary</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th class="text-center">Tx</th>
+                    <th class="text-right">Share</th>
+                    <th class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="reportCategoryBody"></tbody>
+              </table>
+            </div>
+
+            <h4 style="margin: 22px 0 8px; font-size: 15px; color: var(--orange-primary);">Receipts by Date</h4>
+            <p class="no-print" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Click date or button to inspect all receipts.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date Spent</th>
+                    <th class="text-center">Receipts</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-center no-print">View</th>
+                  </tr>
+                </thead>
+                <tbody id="reportDateReceiptsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="margin: 18px 0 12px; font-size: 15px; color: var(--orange-primary);">Expense Line Items (With Date Spent)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date Spent</th>
+                    <th>Description / Purpose</th>
+                    <th>Category</th>
+                    <th>Payment</th>
+                    <th class="text-center">Receipts</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="reportExpenseLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="print-receipts-section" id="printReceiptsSection">
+          <h4>Attached Receipts Annex (Printable Thumbnails)</h4>
+          <div id="printReceiptsGallery" class="print-receipt-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT PROJECT SHARE MODAL (Fixed 10%) -->
+  <div id="projectShareModal" class="modal-backdrop" onclick="closeProjectShareModal()">
+    <div class="modal-box" style="max-width: 480px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="projectModalTitle">Add 10% Project Share</h3>
+        <button class="close-btn" onclick="closeProjectShareModal()">&times;</button>
+      </div>
+      <form id="projectShareForm">
+        <input type="hidden" id="editProjectId" />
+        <div class="form-row">
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Date *</label>
+            <input type="date" id="pDate" required />
+          </div>
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Total Project Amount (PHP) *</label>
+            <input type="number" id="pAmount" step="0.01" min="0.01" placeholder="e.g., 25000.00" oninput="updateProjectSharePreview()" required />
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div>
+            <div class="p-label">Fixed 10% Share to Company Funds</div>
+            <div style="font-size: 11px; color: var(--text-dim);">Automatically added to Pondo upon saving</div>
+          </div>
+          <div class="p-val" id="pSharePreview">+&#8369;0.00</div>
+        </div>
+
+        <div class="form-field">
+          <label>Project / Client Name *</label>
+          <input type="text" id="pName" placeholder="e.g., Real Estate Shoot - Bulacan" required />
+        </div>
+
+        <div class="form-field">
+          <label>Notes (Optional)</label>
+          <textarea id="pNotes" rows="2" placeholder="Payment reference or project details..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeProjectShareModal()">Cancel</button>
+          <button type="submit" class="btn btn-green">Save &amp; Add 10% to Funds</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT EXPENSE MODAL -->
+  <div id="expenseModal" class="modal-backdrop" onclick="closeExpenseModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="expenseModalTitle">Add Expense</h3>
+        <button class="close-btn" onclick="closeExpenseModal()">&times;</button>
+      </div>
+      <form id="expenseForm">
+        <input type="hidden" id="editExpenseId" />
+        <div class="form-row">
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Date Spent (Petsa ng Gastos) *</label>
+            <input type="date" id="fDate" required />
+          </div>
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Amount (PHP) *</label>
+            <input type="number" id="fAmount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Description / Purpose *</label>
+          <input type="text" id="fDesc" placeholder="e.g., Office Meralco Bill - Dec" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Category *</label>
+            <select id="fCategory" required>
+              <option value="Office Rent">Office Rent</option>
+              <option value="Meralco Bill">Meralco Bill</option>
+              <option value="Internet Bill">Internet Bill</option>
+              <option value="Water Bill">Water Bill</option>
+              <option value="BIR Tax Payment (Monthly)">BIR Tax Payment (Monthly)</option>
+              <option value="Drone Gear & Batteries">Drone Gear &amp; Batteries</option>
+              <option value="Field Travel & Fuel">Field Travel &amp; Fuel</option>
+              <option value="Office Supplies & Utilities">Office Supplies &amp; Utilities</option>
+              <option value="Software & Licenses (CAAP/Editing)">Software &amp; Licenses (CAAP/Editing)</option>
+              <option value="Crew Meals & Allowance">Crew Meals &amp; Allowance</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:0;">
+            <label>Payment Method</label>
+            <select id="fPayment">
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="GCash">GCash</option>
+              <option value="Credit/Debit Card">Credit/Debit Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Upload Receipt(s) (Resibo / BIR eFPS / Payment Proof) &mdash; Multiple allowed</label>
+          <div class="upload-box" onclick="document.getElementById('fReceiptInput').click()">
+            <div style="font-size: 13px; font-weight: 600; color: var(--orange-primary);">&#128206; Click to upload 1 or more receipt photos (JPG, PNG, WEBP)</div>
+            <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Auto-compressed for fast browser storage &bull; Select multiple files</div>
+          </div>
+          <input type="file" id="fReceiptInput" accept="image/*" multiple style="display:none;" onchange="handleReceiptUpload(event)" />
+          <div class="preview-grid" id="receiptPreviewGrid"></div>
+        </div>
+
+        <div class="form-field">
+          <label>Remarks (Optional)</label>
+          <textarea id="fRemarks" rows="2" placeholder="Additional notes or OR number..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeExpenseModal()">Cancel</button>
+          <button type="submit" class="btn btn-orange">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANAGE COMPANY FUNDS MODAL -->
+  <div id="fundModal" class="modal-backdrop" onclick="closeFundModal()">
+    <div class="modal-box" style="max-width: 440px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Manage Company Funds</h3>
+        <button class="close-btn" onclick="closeFundModal()">&times;</button>
+      </div>
+      <div class="form-field">
+        <label>Action Type</label>
+        <select id="fundActionType">
+          <option value="add">Add / Top-Up Base Fund (+ Add Funds)</option>
+          <option value="set">Set Base Starting Fund (Replace Base Fund)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Amount (PHP) *</label>
+        <input type="number" id="fundAmountInput" step="0.01" min="0" placeholder="e.g., 50000.00" />
+      </div>
+      <div class="form-field">
+        <label>Adjustment Note / Source (Optional)</label>
+        <input type="text" id="fundNoteInput" placeholder="e.g., Initial partner capital - Simon Peter" />
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+        Base Fund: <strong id="modalBaseFund" style="color: #fff;">&#8369;0.00</strong><br/>
+        + 10% Project Shares: <strong id="modalProjectShare" style="color: var(--green);">&#8369;0.00</strong><br/>
+        Total Funds: <strong id="modalCurrentFund" style="color: #fff;">&#8369;0.00</strong><br/>
+        Remaining Balance: <strong id="modalRemainingFund" style="color: var(--green);">&#8369;0.00</strong>
+      </p>
+      <div style="margin-top:12px; border-top:1px solid var(--border-color); padding-top:12px;">
+        <div style="font-size:12px; font-weight:700; color:var(--orange-primary); margin-bottom:6px;">Fund Adjustment History</div>
+        <div class="table-wrap" style="max-height:160px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Note</th>
+                <th class="text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="fundHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeFundModal()">Cancel</button>
+        <button type="button" class="btn btn-orange" onclick="saveCompanyFund()">Save Funds</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW RECEIPT MODAL -->
+  <div id="viewReceiptModal" class="modal-backdrop" onclick="closeViewReceiptModal()">
+    <div class="modal-box" style="max-width: 580px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Expense Receipt</h3>
+        <button class="close-btn" onclick="closeViewReceiptModal()">&times;</button>
+      </div>
+      <div style="text-align: center; background: #000; padding: 10px; border-radius: 10px;">
+        <img id="fullReceiptImg" src="" alt="Full Receipt" style="max-width: 100%; max-height: 65vh; object-fit: contain;" />
+      </div>
+      <div class="modal-foot">
+        <a id="downloadReceiptLink" href="#" download="receipt.jpg" class="btn btn-orange" style="text-decoration: none;">&darr; Download Receipt</a>
+        <button type="button" class="btn btn-outline" onclick="closeViewReceiptModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW ALL RECEIPTS BY DATE MODAL -->
+  <div id="dateReceiptsModal" class="modal-backdrop" onclick="closeDateReceiptsModal()">
+    <div class="modal-box" style="max-width: 820px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3 id="dateReceiptsModalTitle">Receipts for Date</h3>
+          <div id="dateReceiptsModalSub" style="font-size: 12px; color: var(--text-muted);"></div>
+        </div>
+        <button class="close-btn" onclick="closeDateReceiptsModal()">&times;</button>
+      </div>
+      <div id="dateReceiptsGallery" class="gallery-grid"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeDateReceiptsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_EXPENSES = 'manoy_drone_expenses_v2';
+    const STORAGE_FUNDS = 'manoy_drone_company_funds_v2';
+    const STORAGE_PROJECTS = 'manoy_drone_project_shares_v2';
+    const STORAGE_FUND_HISTORY = 'manoy_drone_fund_history_v3';
+    const STORAGE_PRINT_NO_FUNDS = 'manoy_drone_print_no_funds_v3';
+    const MONTHLY_LIMIT = 20000;
+    const PROJECT_SHARE_RATE = 0.10; // Fixed 10% for all projects
+
+    let expenses = JSON.parse(localStorage.getItem(STORAGE_EXPENSES)) || [];
+    let companyFunds = parseFloat(localStorage.getItem(STORAGE_FUNDS)) || 0;
+    let projects = JSON.parse(localStorage.getItem(STORAGE_PROJECTS)) || [];
+    let fundHistory = JSON.parse(localStorage.getItem(STORAGE_FUND_HISTORY)) || [];
+    let currentReceipts = []; // Array of { data, name }
+
+    function getExpenseReceipts(e) {
+      if (Array.isArray(e.receipts) && e.receipts.length > 0) return e.receipts;
+      if (e.receipt) return [{ data: e.receipt, name: e.receiptName || 'receipt.jpg' }];
+      return [];
+    }
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function formatPHP(val) {
+      return '₱' + Number(val || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function initMonthSelector() {
+      const sel = document.getElementById('monthSelector');
+      const monthsSet = new Set();
+      const now = new Date();
+      const currentYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      monthsSet.add(currentYM);
+
+      expenses.forEach(e => {
+        if (e.date && e.date.length >= 7) monthsSet.add(e.date.slice(0, 7));
+      });
+      projects.forEach(p => {
+        if (p.date && p.date.length >= 7) monthsSet.add(p.date.slice(0, 7));
+      });
+
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="ALL">All Months (All Records)</option>';
+      Array.from(monthsSet).sort().reverse().forEach(ym => {
+        const [y, m] = ym.split('-');
+        const label = MONTH_NAMES[parseInt(m, 10) - 1] + ' ' + y;
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
+    function switchView(viewName, btnEl) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const titles = {
+        dashboard: 'Expense Dashboard',
+        records: 'Expense Records',
+        projects: '10% Project Shares',
+        reports: 'Monthly Reports'
+      };
+      document.getElementById('pageTitle').textContent = titles[viewName] || 'Expense Dashboard';
+      refreshAll();
+    }
+
+    function getFilteredExpenses() {
+      const selectedMonth = document.getElementById('monthSelector').value;
+      if (selectedMonth === 'ALL') return expenses;
+      return expenses.filter(e => e.date && e.date.startsWith(selectedMonth));
+    }
+
+    function getFilteredProjects() {
+      const selectedMonth = document.getElementById('monthSelector').value;
+      if (selectedMonth === 'ALL') return projects;
+      return projects.filter(p => p.date && p.date.startsWith(selectedMonth));
+    }
+
+    function getTotalProjectShareAllTime() {
+      return projects.reduce((sum, p) => sum + Number(p.shareAmount || (Number(p.projectAmount || 0) * PROJECT_SHARE_RATE)), 0);
+    }
+
+    function updateCompanyFundsUI() {
+      const allTimeExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const totalProjectShare = getTotalProjectShareAllTime();
+      const totalCombinedFunds = companyFunds + totalProjectShare;
+      const remaining = totalCombinedFunds - allTimeExpenses;
+
+      document.getElementById('totalFundsDisplay').textContent = formatPHP(totalCombinedFunds);
+      document.getElementById('totalFundsSubDisplay').textContent = 'Base (' + formatPHP(companyFunds) + ') + 10% Shares';
+      document.getElementById('totalProjectShareDisplay').textContent = '+' + formatPHP(totalProjectShare);
+      document.getElementById('projectShareCountDisplay').textContent = 'From ' + projects.length + ' project(s)';
+      document.getElementById('allTimeExpensesDisplay').textContent = '-' + formatPHP(allTimeExpenses);
+
+      const remEl = document.getElementById('remainingFundsDisplay');
+      const statusEl = document.getElementById('fundsStatusText');
+      remEl.textContent = formatPHP(remaining);
+
+      if (remaining < 0) {
+        remEl.style.color = 'var(--red)';
+        statusEl.textContent = 'Deficit / Over budget! Needs top-up';
+        statusEl.style.color = 'var(--red)';
+      } else {
+        remEl.style.color = 'var(--green)';
+        statusEl.textContent = 'Available company balance';
+        statusEl.style.color = 'var(--text-dim)';
+      }
+
+      const repRem = document.getElementById('repRemainingFund');
+      if (repRem) {
+        repRem.textContent = formatPHP(remaining);
+        repRem.style.color = remaining < 0 ? 'var(--red)' : 'var(--green)';
+      }
+    }
+
+    function refreshAll() {
+      updateCompanyFundsUI();
+      const filtered = getFilteredExpenses();
+      const filteredProjects = getFilteredProjects();
+      const total = filtered.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const count = filtered.length;
+      const avg = count > 0 ? total / count : 0;
+
+      // Limit check
+      const selectedMonth = document.getElementById('monthSelector').value;
+      const warningBanner = document.getElementById('limitWarning');
+      const kpiCard = document.getElementById('kpiExpenseCard');
+      const limitPill = document.getElementById('limitPill');
+
+      let isOverLimit = false;
+      if (selectedMonth !== 'ALL') {
+        isOverLimit = total > MONTHLY_LIMIT;
+      } else {
+        const byMonth = {};
+        expenses.forEach(e => {
+          const ym = (e.date || '').slice(0, 7);
+          if (ym) byMonth[ym] = (byMonth[ym] || 0) + Number(e.amount || 0);
+        });
+        isOverLimit = Object.values(byMonth).some(v => v > MONTHLY_LIMIT);
+      }
+
+      if (isOverLimit) {
+        warningBanner.classList.add('show');
+        kpiCard.classList.add('alert');
+        limitPill.classList.add('over');
+        limitPill.textContent = 'OVER ₱20,000 LIMIT';
+      } else {
+        warningBanner.classList.remove('show');
+        kpiCard.classList.remove('alert');
+        limitPill.classList.remove('over');
+        limitPill.textContent = '₱ WITHIN LIMIT';
+      }
+
+      // KPIs
+      document.getElementById('kpiTotalExpenses').textContent = formatPHP(total);
+      document.getElementById('kpiTransactions').textContent = count;
+      document.getElementById('kpiAverage').textContent = formatPHP(avg);
+
+      // Highest category
+      const catTotals = {};
+      filtered.forEach(e => {
+        catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0);
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (sortedCats.length > 0) {
+        document.getElementById('kpiHighestCat').textContent = sortedCats[0][0];
+        document.getElementById('kpiHighestCatSub').textContent = formatPHP(sortedCats[0][1]) + ' total spent';
+      } else {
+        document.getElementById('kpiHighestCat').textContent = '—';
+        document.getElementById('kpiHighestCatSub').textContent = 'Largest expense category';
+      }
+
+      renderMonthlyChart();
+      renderBreakdown(sortedCats, total);
+      renderRecentTable(filtered);
+      renderRecordsTable();
+      renderProjectsTable();
+      renderReportView(filtered, filteredProjects, sortedCats, total);
+    }
+
+    function renderMonthlyChart() {
+      const chart = document.getElementById('monthlyBarChart');
+      chart.innerHTML = '';
+      const year = '2026';
+      const monthlySums = Array(12).fill(0);
+
+      expenses.forEach(e => {
+        if (e.date && e.date.startsWith(year)) {
+          const mIdx = parseInt(e.date.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) monthlySums[mIdx] += Number(e.amount || 0);
+        }
+      });
+
+      const maxVal = Math.max(...monthlySums, MONTHLY_LIMIT);
+      monthlySums.forEach((val, idx) => {
+        const pct = maxVal > 0 ? Math.round((val / maxVal) * 100) : 0;
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        col.innerHTML = `
+          <div class="bar-amt">${val > 0 ? '₱' + Math.round(val / 1000) + 'k' : ''}</div>
+          <div class="bar-fill ${val > MONTHLY_LIMIT ? 'over-limit' : ''}" style="height: ${Math.max(pct, val > 0 ? 6 : 2)}%;" title="${MONTH_NAMES[idx]}: ${formatPHP(val)}"></div>
+          <div class="bar-lbl">${MONTH_NAMES[idx]}</div>
+        `;
+        chart.appendChild(col);
+      });
+    }
+
+    function renderBreakdown(sortedCats, total) {
+      const container = document.getElementById('categoryBreakdown');
+      container.innerHTML = '';
+      if (sortedCats.length === 0) {
+        container.innerHTML = '<p style="font-size:13px; color:var(--text-dim);">No expense data for this period.</p>';
+        return;
+      }
+      sortedCats.forEach(([cat, amt]) => {
+        const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : 0;
+        const item = document.createElement('div');
+        item.className = 'bd-item';
+        item.innerHTML = `
+          <div class="bd-top">
+            <span style="font-weight:600;">${cat}</span>
+            <span style="color:var(--text-muted);">${formatPHP(amt)} (${pct}%)</span>
+          </div>
+          <div class="bd-track">
+            <div class="bd-progress" style="width:${pct}%;"></div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderRecentTable(filtered) {
+      const tbody = document.getElementById('recentTableBody');
+      tbody.innerHTML = '';
+      const recent = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+      if (recent.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color:var(--text-dim); padding:20px;">No expenses recorded yet. Click "+ Add Expense" to start.</td></tr>';
+        return;
+      }
+      recent.forEach(e => {
+        const tr = document.createElement('tr');
+        const recs = getExpenseReceipts(e);
+        tr.innerHTML = `
+          <td><button class="date-link" onclick="openDateReceiptsModal('${e.date}')" title="Tingnan lahat ng resibo sa ${e.date}">${e.date}</button></td>
+          <td style="font-weight:600;">${e.desc}</td>
+          <td><span class="cat-badge">${e.category}</span></td>
+          <td>${e.payment}</td>
+          <td>${recs.length > 0 ? `<button class="btn btn-outline btn-sm" onclick="viewReceipt('${e.id}')">View (${recs.length})</button>` : '<span style="color:var(--text-dim); font-size:12px;">None</span>'}</td>
+          <td class="text-right" style="font-weight:700; color:var(--orange-primary);">${formatPHP(e.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderRecordsTable() {
+      const tbody = document.getElementById('allRecordsTableBody');
+      tbody.innerHTML = '';
+      const query = (document.getElementById('searchInput').value || '').toLowerCase();
+      const catFilter = document.getElementById('categoryFilter').value;
+
+      const list = getFilteredExpenses()
+        .filter(e => (catFilter === 'ALL' || e.category === catFilter))
+        .filter(e => (e.desc || '').toLowerCase().includes(query) || (e.remarks || '').toLowerCase().includes(query))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="color:var(--text-dim); padding:24px;">No matching expense records found.</td></tr>';
+        return;
+      }
+
+      list.forEach(e => {
+        const tr = document.createElement('tr');
+        const recs = getExpenseReceipts(e);
+        tr.innerHTML = `
+          <td><button class="date-link" onclick="openDateReceiptsModal('${e.date}')" title="Tingnan lahat ng resibo sa ${e.date}">${e.date}</button></td>
+          <td>
+            <div style="font-weight:600;">${e.desc}</div>
+            ${e.remarks ? `<div style="font-size:11px; color:var(--text-dim);">${e.remarks}</div>` : ''}
+          </td>
+          <td><span class="cat-badge">${e.category}</span></td>
+          <td>${e.payment}</td>
+          <td>${recs.length > 0 ? `<button class="btn btn-outline btn-sm" onclick="viewReceipt('${e.id}')">View (${recs.length})</button>` : '<span style="color:var(--text-dim); font-size:12px;">No file</span>'}</td>
+          <td class="text-right" style="font-weight:700; color:var(--orange-primary);">${formatPHP(e.amount)}</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm" onclick="editExpense('${e.id}')">Edit</button>
+            <button class="btn btn-danger-ghost btn-sm" onclick="deleteExpense('${e.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderProjectsTable() {
+      const tbody = document.getElementById('projectsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const periodProjects = getFilteredProjects();
+      const totalGross = periodProjects.reduce((s, p) => s + Number(p.projectAmount || 0), 0);
+      const totalShare = periodProjects.reduce((s, p) => s + Number(p.shareAmount || (Number(p.projectAmount || 0) * PROJECT_SHARE_RATE)), 0);
+
+      document.getElementById('projKpiGross').textContent = formatPHP(totalGross);
+      document.getElementById('projKpiShare').textContent = '+' + formatPHP(totalShare);
+      document.getElementById('projKpiCount').textContent = periodProjects.length;
+
+      const query = (document.getElementById('projectSearchInput')?.value || '').toLowerCase();
+      const list = periodProjects
+        .filter(p => (p.name || '').toLowerCase().includes(query) || (p.notes || '').toLowerCase().includes(query))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color:var(--text-dim); padding:24px;">No 10% project shares logged yet. Click "+ Add Project (10%)" to start.</td></tr>';
+        return;
+      }
+
+      list.forEach(p => {
+        const shareAmt = Number(p.shareAmount || (Number(p.projectAmount || 0) * PROJECT_SHARE_RATE));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.date}</td>
+          <td>
+            <div style="font-weight:600;">${p.name}</div>
+            ${p.notes ? `<div style="font-size:11px; color:var(--text-dim);">${p.notes}</div>` : ''}
+          </td>
+          <td class="text-right">${formatPHP(p.projectAmount)}</td>
+          <td class="text-center"><span class="share-badge">10%</span></td>
+          <td class="text-right" style="font-weight:700; color:var(--green);">+${formatPHP(shareAmt)}</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm" onclick="editProjectShare('${p.id}')">Edit</button>
+            <button class="btn btn-danger-ghost btn-sm" onclick="deleteProjectShare('${p.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderReportView(filtered, filteredProjects, sortedCats, total) {
+      const sel = document.getElementById('monthSelector');
+      document.getElementById('repMonth').textContent = sel.options[sel.selectedIndex]?.text || 'All Months';
+      document.getElementById('repCount').textContent = filtered.length;
+      document.getElementById('repTotal').textContent = formatPHP(total);
+
+      const periodShare = filteredProjects.reduce((s, p) => s + Number(p.shareAmount || (Number(p.projectAmount || 0) * PROJECT_SHARE_RATE)), 0);
+      const repShareEl = document.getElementById('repProjectShare');
+      if (repShareEl) repShareEl.textContent = '+' + formatPHP(periodShare);
+
+      const tbody = document.getElementById('reportCategoryBody');
+      tbody.innerHTML = '';
+      if (sortedCats.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="color:var(--text-dim); padding:20px;">No records for this period.</td></tr>';
+        return;
+      }
+      sortedCats.forEach(([cat, amt]) => {
+        const txCount = filtered.filter(e => e.category === cat).length;
+        const share = total > 0 ? ((amt / total) * 100).toFixed(1) + '%' : '0%';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:600;">${cat}</td>
+          <td class="text-center">${txCount}</td>
+          <td class="text-right">${share}</td>
+          <td class="text-right" style="font-weight:700;">${formatPHP(amt)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderReportExpenseLedger(filtered);
+      renderPrintReceiptsAnnex(filtered);
+      // Populate Receipts by Date table
+      const dateTbody = document.getElementById('reportDateReceiptsBody');
+      if (dateTbody) {
+        dateTbody.innerHTML = '';
+        const byDate = {};
+        filtered.forEach(e => {
+          const d = e.date || 'No Date';
+          if (!byDate[d]) byDate[d] = { tx: 0, total: 0, receiptCount: 0 };
+          byDate[d].tx += 1;
+          byDate[d].total += Number(e.amount || 0);
+          byDate[d].receiptCount += getExpenseReceipts(e).length;
+        });
+
+        const sortedDates = Object.keys(byDate).sort().reverse();
+        if (sortedDates.length === 0) {
+          dateTbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:var(--text-dim); padding:20px;">No records for this period.</td></tr>';
+        } else {
+          sortedDates.forEach(d => {
+            const info = byDate[d];
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><button class="date-link" onclick="openDateReceiptsModal('${d}')">${d}</button></td>
+              <td class="text-center">
+                ${info.receiptCount > 0 ? `<span class="receipt-count-badge">${info.receiptCount}</span>` : '<span style="color:var(--text-dim); font-size:12px;">0</span>'}
+              </td>
+              <td class="text-right" style="font-weight:700; color:var(--orange-primary);">${formatPHP(info.total)}</td>
+              <td class="text-center no-print">
+                <button class="btn btn-outline btn-sm" onclick="openDateReceiptsModal('${d}')">View</button>
+              </td>
+            `;
+            dateTbody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    // 10% Project Share Modal Logic
+    function openProjectShareModal() {
+      document.getElementById('projectModalTitle').textContent = 'Add 10% Project Share';
+      document.getElementById('projectShareForm').reset();
+      document.getElementById('editProjectId').value = '';
+      document.getElementById('pDate').valueAsDate = new Date();
+      document.getElementById('pSharePreview').textContent = '+₱0.00';
+      document.getElementById('projectShareModal').classList.add('show');
+    }
+
+    function closeProjectShareModal() {
+      document.getElementById('projectShareModal').classList.remove('show');
+    }
+
+    function updateProjectSharePreview() {
+      const amt = parseFloat(document.getElementById('pAmount').value) || 0;
+      const share = amt * PROJECT_SHARE_RATE;
+      document.getElementById('pSharePreview').textContent = '+' + formatPHP(share);
+    }
+
+    function editProjectShare(id) {
+      const item = projects.find(p => String(p.id) === String(id));
+      if (!item) return;
+      document.getElementById('projectModalTitle').textContent = 'Edit 10% Project Share';
+      document.getElementById('editProjectId').value = item.id;
+      document.getElementById('pDate').value = item.date;
+      document.getElementById('pAmount').value = item.projectAmount;
+      document.getElementById('pName').value = item.name;
+      document.getElementById('pNotes').value = item.notes || '';
+      updateProjectSharePreview();
+      document.getElementById('projectShareModal').classList.add('show');
+    }
+
+    document.getElementById('projectShareForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editProjectId').value;
+      const projectAmount = parseFloat(document.getElementById('pAmount').value);
+      const shareAmount = parseFloat((projectAmount * PROJECT_SHARE_RATE).toFixed(2));
+
+      const payload = {
+        id: editId ? Number(editId) : Date.now(),
+        date: document.getElementById('pDate').value,
+        name: document.getElementById('pName').value.trim(),
+        projectAmount: projectAmount,
+        shareAmount: shareAmount,
+        notes: document.getElementById('pNotes').value.trim()
+      };
+
+      if (editId) {
+        const idx = projects.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) projects[idx] = payload;
+      } else {
+        projects.push(payload);
+      }
+
+      localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(projects));
+      closeProjectShareModal();
+      initMonthSelector();
+      refreshAll();
+    });
+
+    function renderReportExpenseLedger(filtered) {
+      const tbody = document.getElementById('reportExpenseLedgerBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const sorted = [...filtered].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color:var(--text-dim); padding:18px;">No expense records for this period.</td></tr>';
+        return;
+      }
+
+      sorted.forEach(e => {
+        const recs = getExpenseReceipts(e);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:700; white-space:nowrap;">${e.date || '—'}</td>
+          <td>${e.desc || '—'}</td>
+          <td><span class="cat-badge">${e.category || 'Other'}</span></td>
+          <td>${e.payment || '—'}</td>
+          <td class="text-center">${recs.length}</td>
+          <td class="text-right" style="font-weight:700;">${formatPHP(e.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPrintReceiptsAnnex(filtered) {
+      const wrap = document.getElementById('printReceiptsGallery');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const sorted = [...filtered].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      let recIdx = 0;
+      sorted.forEach(e => {
+        const recs = getExpenseReceipts(e);
+        recs.forEach((r, i) => {
+          recIdx += 1;
+          const card = document.createElement('div');
+          card.className = 'print-receipt-card';
+          card.innerHTML = `
+            <img src="${r.data}" alt="${r.name || 'Receipt'}" />
+            <div class="print-receipt-meta">
+              <strong>#${recIdx} &bull; Date Spent: ${e.date}</strong> &mdash; ${e.desc}<br/>
+              Category: ${e.category} &bull; Payment: ${e.payment || 'N/A'} &bull; Amount: <strong>${formatPHP(e.amount)}</strong> (Receipt ${i + 1} of ${recs.length})
+            </div>
+          `;
+          wrap.appendChild(card);
+        });
+      });
+
+      if (recIdx === 0) {
+        wrap.innerHTML = '<p style="color:#52525b; font-size:12px;">No uploaded receipts for this period.</p>';
+      }
+    }
+
+    function triggerPrintReport() {
+      const sel = document.getElementById('monthSelector');
+      const periodText = sel.options[sel.selectedIndex]?.text || 'All Months';
+      const nowStr = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+      const metaEl = document.getElementById('printHeaderMeta');
+      if (metaEl) metaEl.innerHTML = `Period: <strong>${periodText}</strong><br/>Generated: ${nowStr}`;
+      renderPrintReceiptsAnnex(getFilteredExpenses());
+      window.print();
+    }
+
+    function deleteProjectShare(id) {
+      if (!confirm('Delete this project share? (The 10% amount will be removed from Company Funds.)')) return;
+      projects = projects.filter(p => String(p.id) !== String(id));
+      localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(projects));
+      initMonthSelector();
+      refreshAll();
+    }
+
+    function exportProjectsCSV() {
+      const rows = [['Date', 'Project / Client', 'Total Project Amount (PHP)', 'Share Rate', '10% Added to Funds (PHP)', 'Notes']];
+      getFilteredProjects().forEach(p => {
+        const shareAmt = Number(p.shareAmount || (Number(p.projectAmount || 0) * PROJECT_SHARE_RATE));
+        rows.push([p.date, `"${(p.name || '').replace(/"/g, '""')}"`, p.projectAmount, '10%', shareAmt.toFixed(2), `"${(p.notes || '').replace(/"/g, '""')}"`]);
+      });
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'manoy_drone_project_shares_10pct.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Company Funds Modal Logic
+    function openFundModal(mode = 'add') {
+      const allTimeExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const totalProjectShare = getTotalProjectShareAllTime();
+      const totalCombinedFunds = companyFunds + totalProjectShare;
+
+      document.getElementById('fundActionType').value = mode;
+      document.getElementById('fundAmountInput').value = '';
+      document.getElementById('fundNoteInput').value = '';
+      renderFundHistoryTable();
+      document.getElementById('modalBaseFund').textContent = formatPHP(companyFunds);
+      document.getElementById('modalProjectShare').textContent = '+' + formatPHP(totalProjectShare);
+      document.getElementById('modalCurrentFund').textContent = formatPHP(totalCombinedFunds);
+      document.getElementById('modalRemainingFund').textContent = formatPHP(totalCombinedFunds - allTimeExpenses);
+      document.getElementById('fundModal').classList.add('show');
+    }
+
+    function closeFundModal() {
+      document.getElementById('fundModal').classList.remove('show');
+    }
+
+    function saveCompanyFund() {
+      const mode = document.getElementById('fundActionType').value;
+      const val = parseFloat(document.getElementById('fundAmountInput').value);
+      if (isNaN(val) || val < 0) {
+        alert('Please enter a valid PHP amount.');
+        return;
+      }
+      const prevBase = companyFunds;
+      const note = (document.getElementById('fundNoteInput')?.value || '').trim();
+      if (mode === 'add') {
+        companyFunds += val;
+      } else {
+        companyFunds = val;
+      }
+      fundHistory.unshift({
+        id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        action: mode === 'add' ? 'Top-Up (+)' : 'Set Base (=)',
+        amount: mode === 'add' ? val : companyFunds,
+        prevBase: prevBase,
+        newBase: companyFunds,
+        note: note || (mode === 'add' ? 'Base fund top-up' : 'Base fund set')
+      });
+      localStorage.setItem(STORAGE_FUNDS, companyFunds.toString());
+      localStorage.setItem(STORAGE_FUND_HISTORY, JSON.stringify(fundHistory));
+      closeFundModal();
+      refreshAll();
+    }
+
+    // Add / Edit Expense Modal Logic
+    function openExpenseModal() {
+      document.getElementById('expenseModalTitle').textContent = 'Add Expense';
+      document.getElementById('expenseForm').reset();
+      document.getElementById('editExpenseId').value = '';
+      document.getElementById('fDate').valueAsDate = new Date();
+      removeReceipt();
+      document.getElementById('expenseModal').classList.add('show');
+    }
+
+    function closeExpenseModal() {
+      document.getElementById('expenseModal').classList.remove('show');
+    }
+
+    function editExpense(id) {
+      const item = expenses.find(e => String(e.id) === String(id));
+      if (!item) return;
+      document.getElementById('expenseModalTitle').textContent = 'Edit Expense';
+      document.getElementById('editExpenseId').value = item.id;
+      document.getElementById('fDate').value = item.date;
+      document.getElementById('fAmount').value = item.amount;
+      document.getElementById('fDesc').value = item.desc;
+      document.getElementById('fCategory').value = item.category;
+      document.getElementById('fPayment').value = item.payment;
+      document.getElementById('fRemarks').value = item.remarks || '';
+
+      currentReceipts = getExpenseReceipts(item).map(r => ({ ...r }));
+      renderReceiptPreviews();
+      document.getElementById('expenseModal').classList.add('show');
+    }
+
+    function handleReceiptUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            currentReceipts.push({
+              data: canvas.toDataURL('image/jpeg', 0.72),
+              name: file.name || 'receipt.jpg'
+            });
+            renderReceiptPreviews();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderReceiptPreviews() {
+      const grid = document.getElementById('receiptPreviewGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      currentReceipts.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'preview-thumb';
+        div.innerHTML = `
+          <img src="${r.data}" alt="${r.name}" title="${r.name}" />
+          <button type="button" onclick="removeReceiptAt(${idx})" title="Remove">&times;</button>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function removeReceiptAt(idx) {
+      currentReceipts.splice(idx, 1);
+      renderReceiptPreviews();
+    }
+
+    function removeReceipt() {
+      currentReceipts = [];
+      const inp = document.getElementById('fReceiptInput');
+      if (inp) inp.value = '';
+      renderReceiptPreviews();
+    }
+
+    document.getElementById('expenseForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editExpenseId').value;
+      const firstReceipt = currentReceipts[0] || null;
+      const payload = {
+        id: editId ? Number(editId) : Date.now(),
+        date: document.getElementById('fDate').value,
+        amount: parseFloat(document.getElementById('fAmount').value),
+        desc: document.getElementById('fDesc').value.trim(),
+        category: document.getElementById('fCategory').value,
+        payment: document.getElementById('fPayment').value,
+        remarks: document.getElementById('fRemarks').value.trim(),
+        receipts: currentReceipts.slice(),
+        receipt: firstReceipt ? firstReceipt.data : null,
+        receiptName: firstReceipt ? firstReceipt.name : 'receipt.jpg'
+      };
+
+      if (editId) {
+        const idx = expenses.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) expenses[idx] = payload;
+      } else {
+        expenses.push(payload);
+      }
+
+      localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
+      closeExpenseModal();
+      initMonthSelector();
+      refreshAll();
+    });
+
+    function deleteExpense(id) {
+      if (!confirm('Delete this expense record? (The amount will automatically return to Company Funds.)')) return;
+      expenses = expenses.filter(e => String(e.id) !== String(id));
+      localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
+      initMonthSelector();
+      refreshAll();
+    }
+
+    function openSingleReceipt(dataUrl, fileName) {
+      document.getElementById('fullReceiptImg').src = dataUrl;
+      const dl = document.getElementById('downloadReceiptLink');
+      dl.href = dataUrl;
+      dl.download = fileName || 'receipt.jpg';
+      document.getElementById('viewReceiptModal').classList.add('show');
+    }
+
+    function viewReceipt(id) {
+      const item = expenses.find(e => String(e.id) === String(id));
+      if (!item) return;
+      const recs = getExpenseReceipts(item);
+      if (recs.length === 0) return;
+      if (recs.length === 1) {
+        openSingleReceipt(recs[0].data, recs[0].name);
+      } else {
+        openDateReceiptsModal(item.date, item.id);
+      }
+    }
+
+    function openDateReceiptsModal(dateStr, focusExpenseId = null) {
+      const matches = expenses.filter(e => e.date === dateStr && (!focusExpenseId || String(e.id) === String(focusExpenseId)));
+      const gallery = document.getElementById('dateReceiptsGallery');
+      gallery.innerHTML = '';
+
+      let allRecs = [];
+      matches.forEach(e => {
+        getExpenseReceipts(e).forEach(r => {
+          allRecs.push({
+            data: r.data,
+            name: r.name,
+            desc: e.desc,
+            category: e.category,
+            amount: e.amount
+          });
+        });
+      });
+
+      document.getElementById('dateReceiptsModalTitle').textContent = focusExpenseId
+        ? `Receipts for Expense (${dateStr})`
+        : `All Receipts for ${dateStr}`;
+      document.getElementById('dateReceiptsModalSub').textContent = `${allRecs.length} receipt(s) from ${matches.length} transaction(s)`;
+
+      if (allRecs.length === 0) {
+        gallery.innerHTML = '<p style="color:var(--text-dim); font-size:13px; grid-column:1/-1; text-align:center; padding:24px;">No receipts uploaded for this date.</p>';
+      } else {
+        allRecs.forEach((r, idx) => {
+          const card = document.createElement('div');
+          card.className = 'gallery-card';
+          card.innerHTML = `
+            <img src="${r.data}" alt="${r.name}" onclick="openSingleReceipt('${r.data}', '${(r.name || 'receipt.jpg').replace(/'/g, '')}')" />
+            <div class="gallery-card-body">
+              <div class="g-title">${idx + 1}. ${r.desc}</div>
+              <div class="g-meta">${r.category} &bull; ${formatPHP(r.amount)}</div>
+              <button class="btn btn-outline btn-sm" style="width:100%; justify-content:center;" onclick="openSingleReceipt('${r.data}', '${(r.name || 'receipt.jpg').replace(/'/g, '')}')">Zoom / Download</button>
+            </div>
+          `;
+          gallery.appendChild(card);
+        });
+      }
+
+      document.getElementById('dateReceiptsModal').classList.add('show');
+    }
+
+    function closeDateReceiptsModal() {
+      document.getElementById('dateReceiptsModal').classList.remove('show');
+    }
+
+    function closeViewReceiptModal() {
+      document.getElementById('viewReceiptModal').classList.remove('show');
+    }
+
+    function exportCSV() {
+      const rows = [['Date Spent', 'Description', 'Category', 'Payment Method', 'Amount (PHP)', 'Remarks']];
+      getFilteredExpenses().forEach(e => {
+        rows.push([e.date, `"${(e.desc || '').replace(/"/g, '""')}"`, e.category, e.payment, e.amount, `"${(e.remarks || '').replace(/"/g, '""')}"`]);
+      });
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'manoy_drone_expenses.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+    function renderFundHistoryTable() {
+      const tbody = document.getElementById('fundHistoryTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!fundHistory.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="color:var(--text-dim); padding:10px;">No fund adjustments logged yet.</td></tr>';
+        return;
+      }
+      fundHistory.forEach(h => {
+        const tr = document.createElement('tr');
+        const prefix = h.action.includes('+') ? '+' : '';
+        tr.innerHTML = `
+          <td style="white-space:nowrap;">${h.date || '—'}</td>
+          <td><span class="cat-badge">${h.action}</span></td>
+          <td>${h.note || '—'}</td>
+          <td class="text-right" style="font-weight:700; color:var(--green);">${prefix}${formatPHP(h.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function syncPrintFundsToggle() {
+      const hide = localStorage.getItem(STORAGE_PRINT_NO_FUNDS) === '1';
+      document.body.classList.toggle('print-no-funds', hide);
+      const cb = document.getElementById('printHideFundsToggle');
+      if (cb) cb.checked = hide;
+    }
+
+    function togglePrintFundsPref() {
+      const cb = document.getElementById('printHideFundsToggle');
+      const hide = !!(cb && cb.checked);
+      localStorage.setItem(STORAGE_PRINT_NO_FUNDS, hide ? '1' : '0');
+      document.body.classList.toggle('print-no-funds', hide);
+    }
+
+    function exportJSONBackup() {
+      const payload = {
+        app: 'Manoy Drone Office Expense Manager',
+        version: 'v3.0',
+        exportedAt: new Date().toISOString(),
+        companyFunds: companyFunds,
+        expenses: expenses,
+        projects: projects,
+        fundHistory: fundHistory
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'manoy_drone_backup_v3.0_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.expenses) || !Array.isArray(data.projects)) {
+            alert('Invalid backup file format.');
+            return;
+          }
+          if (!confirm('Restore backup? This will replace your current expenses, projects, funds, and fund history in this browser.')) {
+            return;
+          }
+          expenses = data.expenses;
+          projects = data.projects;
+          companyFunds = parseFloat(data.companyFunds) || 0;
+          fundHistory = Array.isArray(data.fundHistory) ? data.fundHistory : [];
+
+          localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
+          localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(projects));
+          localStorage.setItem(STORAGE_FUNDS, companyFunds.toString());
+          localStorage.setItem(STORAGE_FUND_HISTORY, JSON.stringify(fundHistory));
+
+          initMonthSelector();
+          refreshAll();
+          alert('Backup restored successfully.');
+        } catch (err) {
+          alert('Could not read JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    syncPrintFundsToggle();
+    initMonthSelector();
+    refreshAll();
+  </script>
+</body>
+</html>

@@ -2474,3 +2474,70 @@
   </script>
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const SUPABASE_URL = "https://wepezcgzmrydsimdqxnn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_8XsOIsSqYoEAnKXrrN6Yrg_JiqFnR04";
+  const DOC_ID = "manoy-drone-v3-main";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function collectLocalState() {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith("__sb_")) out[k] = localStorage.getItem(k);
+    }
+    return out;
+  }
+
+  let applyingRemote = false;
+  function applyRemoteState(payload) {
+    if (!payload || typeof payload !== "object") return;
+    applyingRemote = true;
+    try {
+      Object.entries(payload).forEach(([k, v]) => {
+        if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+      });
+      if (typeof window.refreshAll === "function") window.refreshAll();
+    } finally {
+      applyingRemote = false;
+    }
+  }
+
+  let timer = null;
+  async function pushCloud() {
+    const payload = collectLocalState();
+    if (!Object.keys(payload).length) return;
+    await sb.from("expenses_sync").upsert({
+      id: DOC_ID,
+      payload,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (k, v) {
+    origSetItem(k, v);
+    if (applyingRemote || !k || k.startsWith("__sb_")) return;
+    clearTimeout(timer);
+    timer = setTimeout(pushCloud, 600);
+  };
+
+  async function initSync() {
+    const { data } = await sb.from("expenses_sync").select("payload").eq("id", DOC_ID).maybeSingle();
+    if (data && data.payload && Object.keys(data.payload).length) {
+      applyRemoteState(data.payload);
+    } else {
+      await pushCloud();
+    }
+    sb.channel("manoy-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_sync", filter: `id=eq.${DOC_ID}` }, (res) => {
+        if (res.new && res.new.payload) applyRemoteState(res.new.payload);
+      })
+      .subscribe();
+  }
+
+  window.addEventListener("load", initSync);
+})();
+</script>
